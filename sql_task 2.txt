@@ -1,0 +1,31 @@
+CREATE TABLE Sales (
+    EmployeeID INT,
+    Month VARCHAR(20),
+    Revenue INT
+);
+
+INSERT INTO Sales VALUES 
+(1, 'Jan', 2000), (1, 'Feb', 2500), (2, 'Jan', 1500), (2, 'Feb', 3000);
+
+
+-- 1. Window Function (Cumulative Revenue)
+SELECT EmployeeID, Month, Revenue,
+       SUM(Revenue) OVER (PARTITION BY EmployeeID ORDER BY Month) AS Running_Total
+FROM Sales;
+
+-- 2. Subquery: Employee with max revenue in Feb
+SELECT EmployeeID
+FROM Sales
+WHERE Month = 'Feb' AND Revenue = (
+    SELECT MAX(Revenue)
+    FROM Sales
+    WHERE Month = 'Feb'
+);
+
+-- 3. CTE: Average Revenue
+WITH AvgRevenue AS (
+    SELECT EmployeeID, AVG(Revenue) AS AvgRev
+    FROM Sales
+    GROUP BY EmployeeID
+)
+SELECT * FROM AvgRevenue;
